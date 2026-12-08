@@ -154,8 +154,8 @@ mcp-github.exe --log mysite 20
 Requires **.NET Framework 4.8** and MSBuild (Visual Studio 2019/2022/2026):
 
 ```powershell
-nuget restore MCP-Github.csproj -PackagesDirectory packages
-msbuild MCP-Github.csproj /p:Configuration=Release
+nuget restore src\MCP-Github.csproj -PackagesDirectory src\packages
+msbuild src\MCP-Github.csproj /p:Configuration=Release
 ```
 
-Deploy `bin\Release\mcp-github.exe`, `mcp-github.exe.config` and `Newtonsoft.Json.dll` to a folder such as `C:\tools\mcp-github\`.
+Deploy `src\bin\Release\mcp-github.exe`, `mcp-github.exe.config` and `Newtonsoft.Json.dll` to a folder such as `C:\tools\mcp-github\`.
