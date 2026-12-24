@@ -30,6 +30,25 @@ namespace MCP_Github.Tools
         }
     }
 
+    public class InitTool : ITool
+    {
+        public string Name => "git_init";
+        public string Description => "Turn an existing local folder into a Git repository and optionally add its remote. Does not commit or push, and does not create the repository on GitHub. Safe to repeat: an existing repository keeps its branch, and an existing remote is never changed to a different URL. Refuses to create a repository nested inside another one.";
+        public ToolParamList Params => new ToolParamList()
+            .String("repo_path", "Absolute path to the existing folder to initialize.", required: true)
+            .String("branch", "Name of the initial branch.", defaultValue: "main")
+            .String("remote_url", "Remote URL to add, e.g. https://github.com/owner/repo.git. Must not contain credentials. Omit to add no remote.")
+            .String("remote", "Remote name.", defaultValue: "origin");
+
+        public ToolResult Execute(JObject args)
+        {
+            var ctx = ProfileStore.Resolve(null, args.Value<string>("repo_path"));
+            string remote = args.Value<string>("remote");
+            if (!string.IsNullOrWhiteSpace(remote)) ctx.Remote = remote.Trim();
+            return Args.Report(GitOperations.Init(ctx, args.Value<string>("branch"), args.Value<string>("remote_url")));
+        }
+    }
+
     public class StatusTool : ITool
     {
         public string Name => "git_status";

@@ -65,6 +65,66 @@ namespace MCP_Github.Git
             return CurrentBranch(ctx);
         }
 
+        /// <summary>
+        /// Turn an existing folder into a repository and optionally add a remote. Safe to repeat:
+        /// an existing repository keeps its branch, and an existing remote is never repointed.
+        /// </summary>
+        public static OpReport Init(RepoContext ctx, string branchArg, string remoteUrl)
+        {
+            string branch = !string.IsNullOrWhiteSpace(branchArg) ? branchArg.Trim()
+                : !string.IsNullOrWhiteSpace(ctx.Branch) ? ctx.Branch.Trim() : "main";
+            string url = string.IsNullOrWhiteSpace(remoteUrl) ? null : remoteUrl.Trim();
+            if (url != null && Regex.IsMatch(url, @"^https?://[^/]*@", RegexOptions.IgnoreCase))
+                throw new ArgumentException("remote_url must not contain credentials (they would be saved in .git/config). Use github_login instead.");
+
+            var rep = new OpReport { RepoPath = ctx.RepoPath };
+
+            // --show-prefix is empty at the top of a working tree, and "sub/dir/" below it.
+            var probe = GitRunner.Run(ctx, 30, "rev-parse", "--show-prefix");
+            if (probe.Ok && probe.StdOut.Trim().Length > 0)
+                throw new ArgumentException($"'{ctx.RepoPath}' is already inside another Git repository (as '{probe.StdOut.Trim()}'). Not creating a nested repository.");
+            if (!probe.Ok && !probe.Combined.Contains("not a git repository"))
+                throw new InvalidOperationException($"Could not check '{ctx.RepoPath}': {probe.Combined}");
+
+            if (probe.Ok)
+                rep.Message = "Already a Git repository; left as is.";
+            else
+            {
+                var init = GitRunner.Run(ctx, 60, "init", "-b", branch);
+                rep.Steps.Add(Step(init));
+                if (!init.Ok)
+                {
+                    rep.Success = false;
+                    rep.Message = "git init failed.";
+                    return rep;
+                }
+                rep.Message = $"Initialized repository on branch {branch}.";
+            }
+            rep.Branch = TryBranch(ctx);
+
+            if (url == null) return rep;
+
+            var existing = GitRunner.Run(ctx, 30, "config", "--get", $"remote.{ctx.Remote}.url");
+            if (existing.Ok)
+            {
+                string current = existing.StdOut.Trim();
+                if (current == url)
+                    rep.Message += $" Remote {ctx.Remote} is already set to this URL.";
+                else
+                {
+                    rep.Success = false;
+                    rep.Message += $" Remote {ctx.Remote} already points to a different URL and was not changed.";
+                }
+                return rep;
+            }
+
+            var add = GitRunner.Run(ctx, 30, "remote", "add", "--", ctx.Remote, url);
+            rep.Steps.Add(Step(add));
+            rep.Success = add.Ok;
+            rep.Message += add.Ok ? $" Added remote {ctx.Remote}." : $" Adding remote {ctx.Remote} failed.";
+            return rep;
+        }
+
         public static StatusReport Status(RepoContext ctx)
         {
             EnsureRepo(ctx);

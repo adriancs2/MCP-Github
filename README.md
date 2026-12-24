@@ -53,6 +53,7 @@ Your browser opens github.com/login/device; enter the code shown and click **Aut
 | `git_edit_profile` | Edits a profile via the WinForms editor or a headless partial update. `token: ""` removes a profile's own token. |
 | `git_list_profiles` | Lists profiles with repo path, remote, branch, author and **which credentials each uses** (own login / default account / Git Credential Manager). Tokens are never returned. |
 | `git_delete_profile` | Deletes a profile and its own stored login. The repository is not touched. |
+| `git_init` | Turns an existing folder (`repo_path`) into a repository on `branch` (default `main`) and optionally adds `remote_url`. Never repoints an existing remote or nests repositories. |
 | `git_status` | Branch, upstream, ahead/behind counts, and staged / modified / untracked / conflicted files. |
 | `git_commit` | Stages all changes (or only `paths`) and commits. Returns "Nothing to commit" when clean. |
 | `git_push` | Pushes the profile's (or current) branch, setting upstream by default. `force_with_lease` only on request. |
@@ -139,6 +140,7 @@ mcp-github.exe --edit-profile mysite --author-email "me@example.com"
 mcp-github.exe --list-profiles
 
 # Everyday Git (<target> = profile name or repo folder)
+mcp-github.exe --init "C:\www\mysite" --remote-url https://github.com/me/mysite.git [--branch main]
 mcp-github.exe --status mysite
 mcp-github.exe --commit mysite "Fix header layout" [path ...]
 mcp-github.exe --push mysite [branch] [--force-with-lease]

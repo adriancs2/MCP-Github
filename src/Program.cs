@@ -49,6 +49,9 @@ namespace MCP_Github
                     var rest = args.Skip(2).ToList();
                     switch (cmd)
                     {
+                        case "--init":
+                            if (Opt("--remote") != null) ctx.Remote = Opt("--remote");
+                            return Report(GitOperations.Init(ctx, Opt("--branch"), Opt("--remote-url")));
                         case "--status":
                             Print(GitOperations.Status(ctx));
                             return 0;
@@ -165,7 +168,8 @@ namespace MCP_Github
             Console.WriteLine("  mcp-github.exe --create-profile <name> --repo <path> [--remote R] [--branch B]");
             Console.WriteLine("                 [--author-name N] [--author-email E] [--token T] [--headless] [--no-test] [--overwrite]");
             Console.WriteLine("  mcp-github.exe --edit-profile <name> [same options]");
-            Console.WriteLine("  mcp-github.exe --status <target>                   Branch, ahead/behind, changed files");
+            Console.WriteLine("  mcp-github.exe --init <target> [--branch B] [--remote-url URL] [--remote R]   (default branch main)");
+            Console.WriteLine("  mcp-github.exe --status <target>                 Branch, ahead/behind, changed files");
             Console.WriteLine("  mcp-github.exe --commit <target> \"msg\" [path ...]   Stage (all or paths) and commit");
             Console.WriteLine("  mcp-github.exe --push <target> [branch] [--force-with-lease]");
             Console.WriteLine("  mcp-github.exe --pull <target> [branch] [--merge|--ff-only]   (default --rebase)");
